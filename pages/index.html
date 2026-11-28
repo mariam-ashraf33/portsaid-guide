@@ -24,13 +24,13 @@
     <h1>Port Said Tourist Guide</h1>
   </div>
   <div class="nav-controls">
-    <button onclick="goBack()" class="nav-btn">↩</button>
+    <button onclick="goBack()" class="nav-btn"><i class="fas fa-arrow-right"></i></button>
     <button onclick="showPage('home')" class="nav-btn" data-i18n="home">الرئيسية</button>
     <button onclick="showFavorites()" class="nav-btn">
       <i class="fas fa-heart"></i> <span data-i18n="Favorites">المفضلة</span>
     </button>
-   <button class="nav-btn" onclick="goLogin()" data-i18n="login">
-  🔐 تسجيل الدخول
+   <button class="nav-btn" id="login-nav-btn" onclick="goLogin()" data-i18n="login">
+  <i class="fas fa-user"></i> تسجيل الدخول
 </button>
     <button onclick="window.location.href='history.html'" class="nav-btn">
       <i class="fas fa-history"></i> <span data-i18n="history">السجل</span>

@@ -165,20 +165,20 @@ function goBack() {
 function handleExplore() {
     showPage('explore');
     const cats = [
-        { id: 'food', n: 'مطاعم', nEn: 'Restaurants', i: '🍔' },
-        { id: 'cafe', n: 'كافيهات', nEn: 'Cafes', i: '☕' },
-        { id: 'worship', n: 'عبادة', nEn: 'Worship', i: '🕌' },
-        { id: 'historic', n: 'آثار', nEn: 'Historic', i: '🏛️' },
-        { id: 'parks', n: 'حدائق', nEn: 'Parks', i: '🌳' },
-        { id: 'beach', n: 'شواطئ', nEn: 'Beaches', i: '🏖️' },
-        { id: 'clubs', n: 'نوادي', nEn: 'Clubs', i: '🏆' },
-        { id: 'hotels', n: 'فنادق', nEn: 'Hotels', i: '🏨' },
-        { id: 'cinemas', n: 'سينمات', nEn: 'Cinemas', i: '🎬' },
-        { id: 'mix', n: 'مطعم و كافية', nEn: 'restaurant&cafe', i: '☕,🍔' },
-        { id: 'sweet', n: ' حلويات ', nEn: 'sweet', i: '🍪' },
-        { id: 'Resorts', n: ' القرى السياحية ', nEn: 'Resorts', i: '☀️🏠' },
-        { id: 'shoping', n: ' تسوق  ', nEn: 'shoping', i: '🏬' },
-        { id: 'garage', n: ' جراجات  ', nEn: 'garage', i: '🚗' },
+        { id: 'food', n: 'مطاعم', nEn: 'Restaurants', i: 'fa-utensils' },
+        { id: 'cafe', n: 'كافيهات', nEn: 'Cafes', i: 'fa-mug-saucer' },
+        { id: 'worship', n: 'عبادة', nEn: 'Worship', i: 'fa-mosque' },
+        { id: 'historic', n: 'آثار', nEn: 'Historic', i: 'fa-landmark' },
+        { id: 'parks', n: 'حدائق', nEn: 'Parks', i: 'fa-tree' },
+        { id: 'beach', n: 'شواطئ', nEn: 'Beaches', i: 'fa-umbrella-beach' },
+        { id: 'clubs', n: 'نوادي', nEn: 'Clubs', i: 'fa-trophy' },
+        { id: 'hotels', n: 'فنادق', nEn: 'Hotels', i: 'fa-hotel' },
+        { id: 'cinemas', n: 'سينمات', nEn: 'Cinemas', i: 'fa-film' },
+        { id: 'mix', n: 'مطعم و كافية', nEn: 'restaurant&cafe', i: 'fa-utensils' },
+        { id: 'sweet', n: ' حلويات ', nEn: 'sweet', i: 'fa-cookie-bite' },
+        { id: 'Resorts', n: ' القرى السياحية ', nEn: 'Resorts', i: 'fa-sun' },
+        { id: 'shoping', n: ' تسوق  ', nEn: 'shoping', i: 'fa-store' },
+        { id: 'garage', n: ' جراجات  ', nEn: 'garage', i: 'fa-square-parking' },
     ];
     document.getElementById('explore-page').innerHTML = `
         <div style="padding: 15px;">
@@ -188,7 +188,7 @@ function handleExplore() {
             <div id="searchSuggestions" style="display:none; background:white; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.2); margin-bottom:20px; max-height:200px; overflow-y:auto;"></div>
             <div class="categories-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                 ${cats.map(c => `<div class="category-card" onclick="renderItemsList('${currentLang === 'ar' ? c.n : c.nEn}', allData['${c.id}'])" style="background:#f0f8ff; padding:20px; border-radius:15px; text-align:center; cursor:pointer;">
-                    <h2>${c.i}</h2><p>${currentLang === 'ar' ? c.n : c.nEn}</p>
+                    <h2 style="color:#0077b6;"><i class="fas ${c.i}"></i></h2><p>${currentLang === 'ar' ? c.n : c.nEn}</p>
                 </div>`).join('')}
             </div>
         </div>`;
