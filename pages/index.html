@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Port Said Smart Tourist Guide</title>
-  <link rel="stylesheet" href="/client/css/style.css">
+  <link rel="stylesheet" href="/client/css/style.css?v=4">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0077b6">
   <link rel="apple-touch-icon" href="/client/img/icons/icon-192.png">
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/client/vendor/fontawesome/css/all.min.css?v=4">
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       if (typeof applyTranslation === "function") {
@@ -86,10 +86,16 @@
   <section id="details-page" class="page">
     <div id="place-details-content"></div>
 </main>
-<script src="/client/js/bootstrap.js" data-then="/client/js/app.js,/client/js/route.js"></script>
+<script src="/client/js/bootstrap.js?v=4" data-then="/client/js/app.js?v=4,/client/js/route.js?v=4"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) { reg.update(); }).catch(function(){});
+  });
+  var _swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (_swReloaded) return; _swReloaded = true; window.location.reload();
+  });
 }
 </script>
 

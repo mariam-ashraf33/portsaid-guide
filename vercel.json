@@ -1,5 +1,13 @@
 {
   "version": 2,
+  "headers": [
+    { "source": "/sw.js", "headers": [ { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" } ] },
+    { "source": "/", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+    { "source": "/:page([^/]+\\.html)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+    { "source": "/client/css/:path*", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+    { "source": "/client/js/:path*", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+    { "source": "/client/vendor/:path*", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800, immutable" } ] }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/router?path=:path*" },
     { "source": "/", "destination": "/pages/index.html" },
