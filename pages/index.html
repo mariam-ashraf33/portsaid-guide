@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/client/css/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0077b6">
-  <link rel="apple-touch-icon" href="/img/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/client/img/icons/icon-192.png">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
@@ -86,7 +86,7 @@
   <section id="details-page" class="page">
     <div id="place-details-content"></div>
 </main>
-<script src="/client/js/bootstrap.js" data-then="/js/app.js,/js/route.js"></script>
+<script src="/client/js/bootstrap.js" data-then="/client/js/app.js,/client/js/route.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function(){}); });
