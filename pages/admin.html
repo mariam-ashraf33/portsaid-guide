@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الأماكن - دليل بورسعيد</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',Tahoma;background:#f1f5f9;color:#0f172a;}
+header{
+  background:linear-gradient(135deg,#0077b6,#023e8a);color:#fff;padding:16px 24px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+}
+header h2{font-size:20px;}
+header a, header button.link{
+  color:#fff;text-decoration:none;background:rgba(255,255,255,0.15);
+  padding:8px 14px;border-radius:10px;border:none;cursor:pointer;font-family:'Cairo',Tahoma;font-size:14px;
+}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px;max-width:1300px;margin:auto;}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;}}
+.panel{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 15px rgba(0,0,0,0.07);}
+.panel h3{margin-bottom:14px;color:#0077b6;}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 4px;color:#334155;}
+input,select,textarea{
+  width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:'Cairo',Tahoma;font-size:14px;
+}
+textarea{min-height:70px;resize:vertical;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+button.save{
+  width:100%;padding:13px;margin-top:16px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff;font-weight:bold;font-size:16px;font-family:'Cairo',Tahoma;
+}
+button.save:hover{opacity:.92;}
+.branch-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-top:6px;}
+.branch-row button{background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;cursor:pointer;padding:0 10px;}
+.small-btn{
+  padding:8px 12px;border:1.5px solid #0077b6;color:#0077b6;background:#fff;border-radius:10px;
+  cursor:pointer;font-family:'Cairo',Tahoma;font-size:13px;margin-top:8px;
+}
+.msg{text-align:center;min-height:24px;margin-top:10px;font-weight:bold;}
+.msg.error{color:#dc2626;}.msg.ok{color:#16a34a;}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;}
+.toolbar input{flex:1;}
+.place-list{max-height:640px;overflow-y:auto;}
+.place-item{
+  display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #e2e8f0;
+  border-radius:12px;margin-bottom:8px;background:#f8fafc;
+}
+.place-item img{width:54px;height:54px;object-fit:cover;border-radius:10px;background:#e2e8f0;}
+.place-item .info{flex:1;min-width:0;}
+.place-item .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.place-item .info small{color:#64748b;}
+.icon-btn{border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;}
+.edit{background:#e0f2fe;}.del{background:#fee2e2;}
+.img-preview{width:100%;height:120px;object-fit:cover;border-radius:10px;margin-top:8px;display:none;background:#e2e8f0;}
+.count{font-size:13px;color:#64748b;margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>📍 إدارة الأماكن والمعالم</h2>
+  <div>
+    <a href="ministry-dashboard.html">🏛️ لوحة التحكم</a>
+    <a href="index.html" target="_blank">🌐 الموقع</a>
+    <button class="link" onclick="logout()">🚪 خروج</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- نموذج الإضافة / التعديل -->
+  <div class="panel">
+    <h3 id="formTitle">➕ إضافة مكان جديد</h3>
+    <input type="hidden" id="placeId">
+
+    <label>التصنيف *</label>
+    <select id="fCategory"></select>
+
+    <label>الاسم بالعربي *</label>
+    <input id="fName" placeholder="مثال: فنار بورسعيد">
+
+    <label>الاسم بالإنجليزي</label>
+    <input id="fNameEn" placeholder="Port Said Lighthouse">
+
+    <div class="row">
+      <div>
+        <label>النوع (للمطاعم)</label>
+        <select id="fType">
+          <option value="">—</option>
+          <option value="فطور">فطور</option>
+          <option value="غداء">غداء</option>
+        </select>
+      </div>
+      <div>
+        <label>التقييم (1 - 5)</label>
+        <input id="fRate" type="number" min="1" max="5" step="0.1" placeholder="4.5">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>مستوى الأسعار</label>
+        <select id="fPrice">
+          <option value="">—</option>
+          <option value="اقتصادي">اقتصادي</option>
+          <option value="متوسط">متوسط</option>
+          <option value="مرتفع">مرتفع</option>
+        </select>
+      </div>
+      <div>
+        <label>مواعيد العمل</label>
+        <input id="fTime" placeholder="10:00 AM - 11:00 PM">
+      </div>
+    </div>
+
+    <label>الوصف بالعربي</label>
+    <textarea id="fDesc" placeholder="وصف قصير للمكان"></textarea>
+
+    <label>الوصف بالإنجليزي</label>
+    <textarea id="fDescEn" placeholder="Short description"></textarea>
+
+    <label>الصورة</label>
+    <input id="fImage" type="file" accept="image/jpeg,image/png,image/webp">
+    <img id="imgPreview" class="img-preview" alt="">
+
+    <label>الفروع / الموقع على الخريطة</label>
+    <div id="branches"></div>
+    <button class="small-btn" type="button" onclick="addBranchRow()">➕ إضافة فرع</button>
+    <button class="small-btn" type="button" onclick="useMyLocation()">📍 استخدم موقعي الحالي</button>
+
+    <button class="save" onclick="savePlace()">💾 حفظ المكان</button>
+    <button class="small-btn" id="cancelEdit" style="display:none" onclick="resetForm()">إلغاء التعديل</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <!-- قائمة الأماكن -->
+  <div class="panel">
+    <h3>📋 الأماكن المسجلة</h3>
+    <div class="toolbar">
+      <input id="search" placeholder="ابحث بالاسم..." oninput="renderList()">
+      <select id="filterCat" onchange="renderList()"><option value="">كل التصنيفات</option></select>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="place-list" id="list"></div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  ['food', '🍔 مطاعم'], ['cafe', '☕ كافيهات'], ['worship', '🕌 عبادة'], ['historic', '🏛️ آثار'],
+  ['parks', '🌳 حدائق'], ['beach', '🏖️ شواطئ'], ['clubs', '🏆 نوادي'], ['hotels', '🏨 فنادق'],
+  ['cinemas', '🎬 سينمات'], ['mix', '☕🍔 مطعم وكافيه'], ['sweet', '🍪 حلويات'],
+  ['Resorts', '☀️ قرى سياحية'], ['shoping', '🏬 تسوق'], ['garage', '🚗 جراجات']
+];
+let places = [];
+let uploadedImageUrl = null;
+
+async function guard() {
+  const r = await fetch('/api/auth/me');
+  const d = await r.json();
+  if (!d.isAdmin) location.href = 'ministry-login.html';
+}
+
+function initCats() {
+  const sel = document.getElementById('fCategory');
+  const fil = document.getElementById('filterCat');
+  CATS.forEach(([v, label]) => {
+    sel.innerHTML += `<option value="${v}">${label}</option>`;
+    fil.innerHTML += `<option value="${v}">${label}</option>`;
+  });
+}
+
+async function loadPlaces() {
+  const r = await fetch('/api/places');
+  const data = await r.json();
+  places = [];
+  Object.entries(data).forEach(([cat, items]) => items.forEach(i => places.push({ ...i, category: cat })));
+  renderList();
+}
+
+function catLabel(c) { const f = CATS.find(x => x[0] === c); return f ? f[1] : c; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function renderList() {
+  const q = document.getElementById('search').value.trim();
+  const fc = document.getElementById('filterCat').value;
+  const shown = places.filter(p =>
+    (!fc || p.category === fc) &&
+    (!q || (p.name || '').includes(q) || (p.nameEn || '').toLowerCase().includes(q.toLowerCase()))
+  );
+  document.getElementById('count').textContent = `عدد الأماكن: ${shown.length}`;
+  document.getElementById('list').innerHTML = shown.map(p => `
+    <div class="place-item">
+      <img src="${p.image ? esc(p.image) : '/client/img/icons/icon-192.png'}" onerror="this.src='/client/img/icons/icon-192.png'" alt="">
+      <div class="info"><b>${esc(p.name)}</b><small>${catLabel(p.category)}${p.rate ? ' — ⭐' + p.rate : ''}</small></div>
+      <button class="icon-btn edit" onclick="editPlace(${p.id})">✏️</button>
+      <button class="icon-btn del" onclick="delPlace(${p.id}, '${esc(p.name).replace(/'/g, '')}')">🗑️</button>
+    </div>`).join('');
+}
+
+function addBranchRow(b) {
+  const div = document.createElement('div');
+  div.className = 'branch-row';
+  div.innerHTML = `
+    <input placeholder="اسم الفرع" class="b-name" value="${b ? esc(b.name || '') : ''}">
+    <input placeholder="خط العرض lat" class="b-lat" value="${b && b.lat != null ? b.lat : ''}">
+    <input placeholder="خط الطول lng" class="b-lng" value="${b && b.lng != null ? b.lng : ''}">
+    <button type="button" onclick="this.parentElement.remove()">✖</button>`;
+  document.getElementById('branches').appendChild(div);
+}
+
+function useMyLocation() {
+  navigator.geolocation.getCurrentPosition(pos => {
+    const rows = document.querySelectorAll('.branch-row');
+    const target = rows.length ? rows[rows.length - 1] : (addBranchRow(), document.querySelectorAll('.branch-row')[0]);
+    target.querySelector('.b-lat').value = pos.coords.latitude.toFixed(7);
+    target.querySelector('.b-lng').value = pos.coords.longitude.toFixed(7);
+  }, () => setMsg('تعذر تحديد موقعك', 'error'));
+}
+
+function readBranches() {
+  return [...document.querySelectorAll('.branch-row')].map(r => ({
+    name: r.querySelector('.b-name').value,
+    lat: parseFloat(r.querySelector('.b-lat').value),
+    lng: parseFloat(r.querySelector('.b-lng').value)
+  })).filter(b => !isNaN(b.lat) && !isNaN(b.lng));
+}
+
+async function uploadImage() {
+  const file = document.getElementById('fImage').files[0];
+  if (!file) return uploadedImageUrl;
+  const fd = new FormData();
+  fd.append('image', file);
+  const r = await fetch('/api/admin/images', { method: 'POST', body: fd });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'فشل رفع الصورة');
+  uploadedImageUrl = d.url;
+  return d.url;
+}
+
+async function savePlace() {
+  setMsg('جاري الحفظ...');
+  try {
+    const imageUrl = await uploadImage();
+    const body = {
+      category: document.getElementById('fCategory').value,
+      name: document.getElementById('fName').value.trim(),
+      nameEn: document.getElementById('fNameEn').value.trim() || null,
+      type: document.getElementById('fType').value || null,
+      rate: parseFloat(document.getElementById('fRate').value) || null,
+      price: document.getElementById('fPrice').value || null,
+      time: document.getElementById('fTime').value.trim() || null,
+      desc: document.getElementById('fDesc').value.trim() || null,
+      descEn: document.getElementById('fDescEn').value.trim() || null,
+      branches: readBranches()
+    };
+    if (imageUrl) body.image = imageUrl;
+    if (!body.name) { setMsg('اكتب اسم المكان', 'error'); return; }
+
+    const id = document.getElementById('placeId').value;
+    const r = await fetch('/api/admin/places' + (id ? '/' + id : ''), {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (!r.ok) { setMsg(d.error || 'فشل الحفظ', 'error'); return; }
+    setMsg(id ? '✅ تم تعديل المكان' : '✅ تم إضافة المكان', 'ok');
+    resetForm();
+    loadPlaces();
+  } catch (e) { setMsg(e.message, 'error'); }
+}
+
+function editPlace(id) {
+  const p = places.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('formTitle').textContent = '✏️ تعديل: ' + p.name;
+  document.getElementById('placeId').value = p.id;
+  document.getElementById('fCategory').value = p.category;
+  document.getElementById('fName').value = p.name || '';
+  document.getElementById('fNameEn').value = p.nameEn || '';
+  document.getElementById('fType').value = p.type || '';
+  document.getElementById('fRate').value = p.rate || '';
+  document.getElementById('fPrice').value = p.price || '';
+  document.getElementById('fTime').value = p.time || '';
+  document.getElementById('fDesc').value = p.desc || '';
+  document.getElementById('fDescEn').value = p.descEn || '';
+  uploadedImageUrl = p.image || null;
+  const prev = document.getElementById('imgPreview');
+  if (p.image) { prev.src = p.image; prev.style.display = 'block'; } else prev.style.display = 'none';
+  document.getElementById('branches').innerHTML = '';
+  (p.branches && p.branches.length ? p.branches : [null]).forEach(addBranchRow);
+  document.getElementById('cancelEdit').style.display = 'inline-block';
+  window.scrollTo(0, 0);
+}
+
+async function delPlace(id, name) {
+  if (!confirm('حذف "' + name + '" نهائياً؟')) return;
+  const r = await fetch('/api/admin/places/' + id, { method: 'DELETE' });
+  if (r.ok) { setMsg('تم الحذف', 'ok'); loadPlaces(); }
+}
+
+function resetForm() {
+  document.getElementById('formTitle').textContent = '➕ إضافة مكان جديد';
+  document.getElementById('placeId').value = '';
+  ['fName', 'fNameEn', 'fRate', 'fTime', 'fDesc', 'fDescEn'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('fType').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fImage').value = '';
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('branches').innerHTML = '';
+  addBranchRow();
+  uploadedImageUrl = null;
+  document.getElementById('cancelEdit').style.display = 'none';
+}
+
+function setMsg(t, k) {
+  const m = document.getElementById('msg');
+  m.textContent = t;
+  m.className = 'msg' + (k ? ' ' + k : '');
+}
+
+async function logout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.href = 'ministry-login.html';
+}
+
+document.getElementById('fImage').addEventListener('change', function () {
+  const f = this.files[0];
+  if (!f) return;
+  const prev = document.getElementById('imgPreview');
+  prev.src = URL.createObjectURL(f);
+  prev.style.display = 'block';
+  uploadedImageUrl = null;
+});
+
+(async function () {
+  await guard();
+  initCats();
+  addBranchRow();
+  loadPlaces();
+})();
+</script>
+</body>
+</html>

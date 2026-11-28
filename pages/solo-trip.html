@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+<title>اختيار الرحلة</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Cairo',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  padding:20px;
+  color:#fff;
+}
+
+.container{
+  width:100%;
+  max-width:420px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(20px);
+  border-radius:25px;
+  padding:35px;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  border:1px solid rgba(255,255,255,0.15);
+  transition:.4s;
+}
+
+.container:hover{
+  transform:translateY(-5px);
+}
+
+h2{
+  margin-bottom:30px;
+  background:linear-gradient(to right,#00c6ff,#0072ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+button,select{
+  width:100%;
+  padding:15px;
+  margin-bottom:15px;
+  font-size:15px;
+  border:none;
+  border-radius:15px;
+}
+
+button{
+  cursor:pointer;
+  font-weight:bold;
+  background:linear-gradient(135deg,#00c6ff,#0072ff);
+  color:#fff;
+  transition:.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+  box-shadow:0 10px 20px rgba(0,114,255,0.4);
+}
+
+select{
+  background:rgba(255,255,255,0.1);
+  color:#fff;
+  display:none;
+  outline:none;
+}
+
+select option{
+  color:#000;
+}
+
+#driverBtn{
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>✈️ اختار طريقة رحلتك</h2>
+
+  <button onclick="goHelp()">🧑‍🏫 رحلة مع مرشد سياحي</button>
+
+  <button onclick="showPlaces()">🚗 رحلة بمفردي</button>
+
+  <select id="placeSelect" onchange="showDriverBtn()">
+    <option value="">-- اختر المكان --</option>
+  </select>
+
+  <button id="driverBtn" onclick="goDriver()">
+    🚗 الذهاب إلى الخريطة
+  </button>
+</div>
+  
+<script src="/client/js/bootstrap.js"></script>
+
+<script>
+function goHelp(){
+  window.location.href = "help.html";
+}
+
+function showPlaces(){
+  const select = document.getElementById("placeSelect");
+  select.style.display = "block";
+  select.innerHTML = `<option value="">-- اختر المكان --</option>`;
+
+  Object.keys(allData).forEach(cat=>{
+    allData[cat].forEach(item=>{
+      item.branches?.forEach(b=>{
+        const opt = document.createElement("option");
+        opt.value = `${b.lat},${b.lng}`;
+        opt.textContent = item.name;
+        select.appendChild(opt);
+      });
+    });
+  });
+}
+
+function showDriverBtn(){
+  document.getElementById("driverBtn").style.display = "block";
+}
+
+function goDriver(){
+  const val = document.getElementById("placeSelect").value;
+  if(!val) return;
+
+  const [lat,lng] = val.split(",");
+
+  localStorage.setItem("route_target", JSON.stringify({
+    place:{lat:parseFloat(lat), lng:parseFloat(lng)}
+  }));
+
+  window.location.href = "driver.html";
+}
+</script>
+
+</body>
+</html>

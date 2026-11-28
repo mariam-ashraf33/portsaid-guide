@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+<title>لوحة المرشد - إرسال عرض</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Cairo', sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+.container{
+    width:95%;
+    max-width:500px;
+    padding:35px;
+    border-radius:25px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+    color:#fff;
+}
+
+h2,h3{
+    text-align:center;
+    margin-bottom:20px;
+    font-weight:600;
+}
+
+.request-box{
+    background:rgba(255,255,255,0.08);
+    padding:18px;
+    border-radius:15px;
+    margin-bottom:20px;
+    border-right:4px solid #00f2fe;
+}
+
+.request-box p{
+    margin:8px 0;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin:12px 0;
+    border:none;
+    border-radius:14px;
+    font-size:15px;
+    background:rgba(255,255,255,0.1);
+    color:#fff;
+    outline:none;
+}
+
+input::placeholder{
+    color:#ddd;
+}
+
+input:focus{
+    background:rgba(255,255,255,0.2);
+    box-shadow:0 0 10px rgba(0,242,254,0.5);
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(45deg,#00c6ff,#0072ff);
+    color:#fff;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 20px rgba(0,0,0,0.4);
+}
+
+.no-data{
+    text-align:center;
+    opacity:0.8;
+    font-size:14px;
+}
+
+#statusList div{
+    padding:12px;
+    margin:8px 0;
+    border-radius:12px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>طلبات السياح الواردة</h2>
+    <div id="requestData"></div>
+
+    <hr style="margin:20px 0; opacity:0.2;">
+
+    <h3>حدد سعر العرض الخاص بك</h3>
+    <input type="number" id="price" placeholder="أدخل السعر المطلوب بالجنيه">
+    <input type="text" id="phone" placeholder="رقم الواتساب (مثال: 010xxxxxxxx)">
+    <button onclick="sendOffer()">إرسال العرض الآن</button>
+
+    <div id="myOffersStatus" style="margin-top:30px;">
+        <h3>حالة عروضي المرسلة</h3>
+        <div id="statusList"></div>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+let trips = [];
+
+fetch('/api/auth/me').then(r => r.json()).then(d => {
+    currentUser = d.user;
+    if (!currentUser || currentUser.type !== 'guide') {
+        window.location.href = "login.html";
+        return;
+    }
+    displayRequest();
+    checkMyOffers();
+    setInterval(() => { displayRequest(); checkMyOffers(); }, 10000);
+});
+
+async function displayRequest() {
+    const container = document.getElementById("requestData");
+    const r = await fetch('/api/trips/open');
+    if (!r.ok) { container.innerHTML = "<p class='no-data'>تعذر تحميل الطلبات.</p>"; return; }
+    trips = await r.json();
+
+    if (trips.length === 0) {
+        container.innerHTML = "<p class='no-data'>لا توجد طلبات سياح حالياً في النظام.</p>";
+        return;
+    }
+    container.innerHTML = trips.map(t => `
+        <div class="request-box">
+            <p><strong>👤 السائح:</strong> ${esc(t.touristName || 'غير معروف')}</p>
+            <p><strong>📍 نوع الرحلة:</strong> ${esc(t.tripType)}</p>
+            <p><strong>⏱️ مدة الرحلة:</strong> ${esc(t.duration)}</p>
+            <p><strong>👥 عدد الأشخاص:</strong> ${esc(t.people)}</p>
+            <button onclick="pickTrip(${t.id})" style="margin-top:8px;">إرسال عرض لهذا الطلب</button>
+        </div>`).join('');
+}
+
+let selectedTripId = null;
+function pickTrip(id) {
+    selectedTripId = id;
+    document.querySelectorAll('.request-box').forEach(b => b.style.borderRightColor = 'rgba(0,242,254,0.3)');
+    alert('تم اختيار الطلب رقم ' + id + '، اكتب السعر ورقم هاتفك واضغط إرسال العرض');
+}
+
+async function sendOffer() {
+    const price = document.getElementById("price").value;
+    const phone = document.getElementById("phone").value;
+
+    if (!price || !phone) { alert("من فضلك أدخل السعر ورقم الهاتف"); return; }
+    if (!selectedTripId) {
+        if (trips.length === 1) selectedTripId = trips[0].id;
+        else { alert("اختر طلب رحلة أولاً من القائمة فوق"); return; }
+    }
+
+    const r = await fetch('/api/trips/' + selectedTripId + '/offers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ price, phone })
+    });
+    const d = await r.json();
+    if (!r.ok) { alert(d.error || "حدث خطأ"); return; }
+
+    alert("تم إرسال العرض بنجاح ✅");
+    document.getElementById("price").value = "";
+    document.getElementById("phone").value = "";
+    selectedTripId = null;
+    checkMyOffers();
+}
+
+async function checkMyOffers() {
+    const statusList = document.getElementById("statusList");
+    const r = await fetch('/api/offers/mine');
+    if (!r.ok) return;
+    const offers = await r.json();
+
+    if (offers.length === 0) {
+        statusList.innerHTML = "<p style='opacity:.7'>لم ترسل أي عروض بعد.</p>";
+        return;
+    }
+    statusList.innerHTML = "";
+    offers.forEach(offer => {
+        const div = document.createElement("div");
+        div.style.background = offer.status === "accepted"
+            ? "rgba(0,255,150,0.2)"
+            : offer.status === "rejected" ? "rgba(255,80,80,0.2)" : "rgba(255,200,0,0.2)";
+        div.innerHTML = `
+            عرض سعر <strong>${esc(offer.price)} ج.م</strong> لرحلة ${esc(offer.tripType || '')}
+            - الحالة: <strong>${offer.status === "accepted" ? "تم القبول ✅" : offer.status === "rejected" ? "لم يُقبل ❌" : "انتظار ⏳"}</strong>`;
+        statusList.appendChild(div);
+    });
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+</script>
+
+</body>
+</html>

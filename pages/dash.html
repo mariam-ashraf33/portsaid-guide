@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+    
+    <title>GIS Dashboard | دليل بورسعيد الذكي</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ 
+    <style>
+        :root { 
+    --primary: #0077b6; /* بدلاً من #21614b */
+    --dark: #1e293b;    /* بدلاً من #314b76 */
+    --light: #e2e8f0; 
+}
+        body { font-family: 'Cairo', sans-serif; margin: 0; background: #5d646e; overflow: hidden; }
+        .dashboard-wrapper { display: grid; grid-template-columns: 380px 1fr; height: 100vh; gap: 0; }
+
+        /* Sidebar */
+        .sidebar { background: white; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 1000; display: flex; flex-direction: column; overflow-y: auto; }
+        .header-box { text-align: center; margin-bottom: 20px; }
+        .counter-card { background: var(--primary); color: white; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        #visible-count { font-size: 2.5rem; font-weight: bold; }
+        .chart-box { flex-grow: 1; min-height: 250px; margin-bottom: 20px; }
+        .back-home { background: #b04b4b; color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; transition: 0.3s; width: 100%; font-weight: bold; margin-top: 5px; }
+        .btn-history { background: #00897b; color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 10px; text-decoration: none; display: block; text-align: center; }
+
+        /* Map Area & Filter */
+        #map-dash { width: 100%; height: 100%; position: relative; }
+        .map-container { position: relative; width: 100%; height: 100%; }
+        
+        /* الفلتر المدمج من صفحة mm */
+        .filter-on-map {
+            position: absolute; top: 20px; right: 20px; z-index: 1000;
+            background: white; padding: 15px; border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 200px;
+        }
+        .filter-on-map select { width: 100%; padding: 8px; border-radius: 5px; font-family: 'Cairo'; border: 1px solid #ccc; cursor: pointer; }
+
+        .marker-pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; transform: rotate(-45deg); margin: -15px 0 0 -15px; border: 2px solid white; }
+        .marker-pin div { transform: rotate(45deg);  
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <div class="sidebar">
+        <div class="header-box"data-i18n="dashTitle" >
+            <h2>لوحة تحكم بورسعيد</h2>
+            <div id="google_translate_element"></div>
+        </div>
+
+        <a href="history.html" class="btn-history" style="background-color: #0077b6;width: 90%;"data-i18n="history" >📜 عرض سجل الزيارات</a>
+
+        <div class="counter-card"style="background-color:#0077b6;width: 90%;"data-i18n="visibleNow" >
+            <small>الأماكن الظاهرة حالياً</small>
+            <div id="visible-count">0</div>
+        </div>
+
+        <div class="chart-box">
+            <canvas id="categoryChart"></canvas>
+        </div>
+
+        <button class="back-home" onclick="window.location.href='index.html'"style="background-color:#0077b6;width: 95%; padding: 20px; font-size: large; " data-i18n="backHome">العودة للرئيسية</button>
+    </div>
+
+    <div class="map-container">
+        <div id="map-dash"></div>
+        
+        <div class="filter-on-map" style="margin-right: 70%;">
+            <h4 data-i18n="filterPlaces">تصفية الأماكن</h4>
+            <select id="categoryFilter" onchange="updateMapDisplay()"style="background-color:#0077b6 ; color: white" >
+                <option data-i18n="showAll" value="all">عرض الكل</option>
+                <option value="food">مطاعم</option>
+                <option value="beach"> شواطئ</option>
+                <option value="cafe">كافيهات</option>
+                <option value="parks">حدائق</option>
+                <option value="worship">أماكن دينية</option>
+                <option value="historic">أماكن أثرية</option>
+                <option value="shoping">تسوق</option>
+                <option value="clubs">نوادي</option>
+                 <option value="mix">مطعم وكافية</option>
+                 <option value="sweet"> حلويات</option>
+                 <option value="garage"> جراجات</option>
+                 <option value="cinemas">سينيمات</option>
+                <option value="Resorts">القرى السياحية</option>
+                <option value="hotels">فنادق </option>
+            </select>
+        </div>
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+<script src="/client/js/bootstrap.js" data-then="/js/dash.js"></script>
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement(
+      {
+        pageLanguage: "ar",   // لغة الموقع الأصلية
+        includedLanguages: "en,ar", // اللغات المتاحة
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      },
+      "google_translate_element"
+    );
+  }
+</script>
+
+<script
+  type="text/javascript"
+  src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+></script>
+<!-- <script src="e/js/app.js"></script> -->
+</script>
+</body>
+</html>

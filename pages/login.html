@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول - دليل بورسعيد الذكي</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    color:#fff;
+}
+.container{
+    width:100%;
+    max-width:400px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+}
+h2{
+    text-align:center;
+    margin-bottom:20px;
+    background:linear-gradient(to right,#00c6ff,#0072ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+.tabs{display:flex;gap:10px;margin-bottom:18px;}
+.tabs button{
+    flex:1;padding:10px;border:none;border-radius:12px;cursor:pointer;font-weight:bold;
+    background:rgba(255,255,255,0.1);color:#ccc;
+}
+.tabs button.active{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;}
+input{
+    width:100%;
+    padding:14px;
+    margin:12px 0;
+    border-radius:12px;
+    border:none;
+    background:rgba(255,255,255,0.1);
+    color:#fff;
+}
+input::placeholder{color:#ccc;}
+button.main{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    font-weight:bold;
+    background:linear-gradient(135deg,#00c6ff,#0072ff);
+    color:white;
+    transition:.3s;
+}
+button.main:hover{transform:scale(1.03);}
+.type-row{display:flex;gap:10px;margin:12px 0;}
+.type-row label{
+    flex:1;text-align:center;padding:12px;border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,0.1);border:2px solid transparent;
+}
+.type-row input{display:none;}
+.type-row label.selected{border-color:#00c6ff;background:rgba(0,198,255,0.15);}
+.msg{text-align:center;min-height:22px;margin-top:8px;font-size:14px;}
+.msg.error{color:#fca5a5;}
+.msg.ok{color:#86efac;}
+.admin-link{display:block;text-align:center;margin-top:18px;color:#94a3b8;font-size:13px;text-decoration:none;}
+.admin-link:hover{color:#fff;}
+.home-link{display:block;text-align:center;margin-top:8px;color:#94a3b8;font-size:13px;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>دليل بورسعيد الذكي 🌊</h2>
+    <div class="tabs">
+        <button id="tabLogin" class="active" onclick="showTab('login')">تسجيل الدخول</button>
+        <button id="tabRegister" onclick="showTab('register')">حساب جديد</button>
+    </div>
+
+    <form id="loginForm" onsubmit="return doLogin(event)">
+        <input type="text" id="loginUser" placeholder="اسم المستخدم" autocomplete="username" required>
+        <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" required>
+        <button class="main" type="submit">دخول</button>
+    </form>
+
+    <form id="registerForm" style="display:none" onsubmit="return doRegister(event)">
+        <input type="text" id="regUser" placeholder="اسم المستخدم" autocomplete="username" required>
+        <input type="password" id="regPass" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="new-password" required minlength="6">
+        <div class="type-row">
+            <label id="typeTourist" class="selected" onclick="pickType('tourist')">🧳 سائح<input type="radio" name="type" value="tourist" checked></label>
+            <label id="typeGuide" onclick="pickType('guide')">🧑‍🏫 مرشد سياحي<input type="radio" name="type" value="guide"></label>
+        </div>
+        <button class="main" type="submit">إنشاء الحساب</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+    <a class="home-link" href="index.html">← العودة للصفحة الرئيسية</a>
+    <a class="admin-link" href="ministry-login.html">🏛️ دخول المسئول</a>
+</div>
+
+<script>
+let accountType = 'tourist';
+
+function showTab(which) {
+    document.getElementById('loginForm').style.display = which === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = which === 'register' ? 'block' : 'none';
+    document.getElementById('tabLogin').classList.toggle('active', which === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', which === 'register');
+    setMsg('');
+}
+
+function pickType(t) {
+    accountType = t;
+    document.getElementById('typeTourist').classList.toggle('selected', t === 'tourist');
+    document.getElementById('typeGuide').classList.toggle('selected', t === 'guide');
+}
+
+function setMsg(text, kind) {
+    const m = document.getElementById('msg');
+    m.textContent = text;
+    m.className = 'msg' + (kind ? ' ' + kind : '');
+}
+
+function goByType(type) {
+    window.location.href = type === 'guide' ? 'guide.html' : 'index.html';
+}
+
+async function doLogin(e) {
+    e.preventDefault();
+    setMsg('جاري الدخول...');
+    try {
+        const r = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('loginUser').value,
+                password: document.getElementById('loginPass').value
+            })
+        });
+        const d = await r.json();
+        if (!r.ok) { setMsg(d.error || 'فشل تسجيل الدخول', 'error'); return false; }
+        setMsg('مرحباً ' + d.user.username, 'ok');
+        setTimeout(() => goByType(d.user.type), 500);
+    } catch (err) { setMsg('مشكلة في الاتصال بالسيرفر', 'error'); }
+    return false;
+}
+
+async function doRegister(e) {
+    e.preventDefault();
+    setMsg('جاري إنشاء الحساب...');
+    try {
+        const r = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('regUser').value,
+                password: document.getElementById('regPass').value,
+                type: accountType
+            })
+        });
+        const d = await r.json();
+        if (!r.ok) { setMsg(d.error || 'فشل إنشاء الحساب', 'error'); return false; }
+        setMsg('تم إنشاء حسابك، مرحباً ' + d.user.username, 'ok');
+        setTimeout(() => goByType(d.user.type), 500);
+    } catch (err) { setMsg('مشكلة في الاتصال بالسيرفر', 'error'); }
+    return false;
+}
+
+// لو مسجل دخول بالفعل، ادخله على طول
+fetch('/api/auth/me').then(r => r.json()).then(d => {
+    if (d.user) goByType(d.user.type);
+}).catch(() => {});
+</script>
+</body>
+</html>

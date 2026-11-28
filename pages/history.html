@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+    <title>سجل الأماكن المختارة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+       body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f8fafc;
+    padding: 20px;
+}
+
+      .container {
+    max-width: 450px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(11, 114, 133, 0.15);
+}
+
+        
+        /* بوكس اسم المستخدم الاحترافي */
+       .user-box {
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    font-weight: bold;
+    font-size: 1.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+       .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #E7F3F5;
+    padding: 25px 30px;
+    border-bottom: 1px solid #d7e6ea;
+    transition: 0.3s;
+    font-size: x-large;
+    cursor: pointer;
+}
+
+.list-item:hover {
+    background: #D6EDF1;
+    transform: translateX(-5px);
+}
+
+        
+        .place-name {
+    color: #0B7285;
+    font-weight: 600;
+}
+
+     .del-btn,
+.list-item button {
+    color: white;
+    background: #C0392B;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.del-btn:hover,
+.list-item button:hover {
+    background: #A93226;
+}
+
+
+       .empty {
+    text-align: center;
+    color: #7a9aa3;
+    margin-top: 30px;
+    font-size: large;
+}
+
+        .back-btn { display: block; text-align: center; margin-top: 20px; text-decoration: none; color: #00897b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="userInfo" class="user-box" style="display:none;">
+        <i class="fas fa-user-circle"></i>
+        <span>المستخدم الحالي: <span id="userName"></span></span>
+    </div>
+
+    <h3 style="color: #444; margin-bottom: 15px;"><i class="fas fa-map-marked-alt"></i> الأماكن التي زرتها:</h3>
+    <div id="historyList"></div>
+
+    <!-- <a href="/html/mm.html" class="back-btn"><i class="fas fa-arrow-right"></i> العودة للخريطة</a> -->
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const me = await fetch('/api/auth/me').then(r => r.json()).catch(() => ({ user: null }));
+
+    if (!me.user) {
+        document.getElementById("historyList").innerHTML = "<p>يرجى تسجيل الدخول أولاً لرؤية سجلك.</p>";
+        return;
+    }
+
+    document.getElementById("userInfo").style.display = "flex";
+    document.getElementById("userName").innerText = me.user.username;
+    displayHistory();
+});
+
+async function displayHistory() {
+    const listDiv = document.getElementById("historyList");
+    const r = await fetch('/api/history');
+    if (!r.ok) { listDiv.innerHTML = "<p class='empty'>تعذر تحميل السجل.</p>"; return; }
+    const data = await r.json();
+
+    if (data.length === 0) {
+        listDiv.innerHTML = "<p class='empty'>سجلك الخاص فارغ حالياً.</p>";
+        return;
+    }
+
+    listDiv.innerHTML = data.map(item => `
+        <div class="list-item">
+            <span>📍 ${item.place}</span>
+            <button onclick="deleteItem(${item.id})">حذف</button>
+        </div>
+    `).join('');
+}
+
+async function deleteItem(id) {
+    await fetch('/api/history/' + id, { method: 'DELETE' });
+    displayHistory();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خريطة المسار الذكية</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100%; }
+        .back-btn { position: absolute; top: 20px; right: 20px; z-index: 1000; padding: 12px 20px; background: #0077b6; color: rgb(172, 162, 162); border: none; border-radius: 25px; cursor: pointer; font-weight: bolder; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+    <button style="margin-right: 1650px; font-size: x-large;" class="back-btn" onclick="window.location.href='index.html'">🔙 عودة</button>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+        const map = L.map('map').setView([31.256, 32.290], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        function drawFinalRoute(startPoint) {
+            const data = localStorage.getItem('route_target');
+            if (!data) return;
+            const target = JSON.parse(data);
+
+            L.Routing.control({
+                waypoints: [
+                    L.latLng(startPoint.lat, startPoint.lng),
+                    L.latLng(target.lat, target.lng)
+                ],
+                lineOptions: { styles: [{ color: '#0077b6', weight: 8 }] },
+                createMarker: function(i, wp) {
+                    if (i === 1) return L.marker(wp.latLng).bindPopup(target.name).openPopup();
+                    return L.marker(wp.latLng).bindPopup("موقعك الحالي");
+                }
+            }).addTo(map);
+        }
+
+        map.locate({setView: true, maxZoom: 15});
+        map.on('locationfound', (e) => drawFinalRoute(e.latlng));
+        map.on('locationerror', () => {
+            const portSaidCenter = { lat: 31.259, lng: 32.299 }; // نقطة بديلة في بورسعيد
+            drawFinalRoute(portSaidCenter);
+        });
+    </script>
+</body>
+</html>

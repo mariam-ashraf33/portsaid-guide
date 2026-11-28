@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+    <title>بورسعيد: حكاية الـ 20 محطة | الرحلة الكاملة</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --accent: #ff9f1c; --bg:#0f172a; --text-muted: #d1d1d1; }
+        body { margin: 0; font-family: 'Cairo', sans-serif; background: var(--bg); color: white; overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* الشاشة الافتتاحية */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1590603740183-980e7f6920eb?q=80&w=2072');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+        .hero h1 { font-size: clamp(3rem, 8vw, 5rem); margin: 0; color: #fff; }
+        .hero p { font-size: 1.5rem; color: var(--accent); margin-top: 10px; }
+
+        /* الهيكل الرئيسي */
+        .story-wrapper { display: flex; position: relative; }
+        .text-side { width: 40%; padding: 0 4%; z-index: 2; background: linear-gradient(to right, var(--bg) 85%, transparent); }
+        .map-side { width: 60%; height: 100vh; position: sticky; top: 0; z-index: 1; }
+        #map { height: 100%; width: 100%; }
+
+        /* الفقرات */
+        .step { min-height: 100vh; padding: 120px 0; opacity: 0.1; transition: 0.6s ease; display: flex; flex-direction: column; justify-content: center; }
+        .step.active { opacity: 1; transform: scale(1.02); }
+        .step h2 { color: var(--accent); font-size: 2rem; margin-bottom: 15px; border-right: 5px solid var(--accent); padding-right: 15px; }
+        .step p { font-size: 1.15rem; line-height: 1.9; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 25px; border-radius: 15px; backdrop-filter: blur(10px); }
+        
+        /* وسوم التاريخ والصور */
+        .date-badge { background: var(--accent); color: #000; padding: 4px 15px; border-radius: 6px; font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; display: inline-block; }
+        .img-holder { margin-top: 20px; border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .img-holder img { width: 100%; display: block; }
+
+        /* قسم الفيديو داخل الستوري */
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 15px; margin-top: 20px; border: 2px solid var(--accent); }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        @media (max-width: 1000px) {
+            .story-wrapper { flex-direction: column-reverse; }
+            .text-side, .map-side { width: 100%; }
+            .map-side { height: 40vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+       <h1>بورسعيد: حكاية صمود</h1>
+        <p>من ضربة الفأس الأولى في 1859 إلى مدينة السحر والجمال اليوم</p>
+        <div style="margin-top:20px; animation: bounce 2s infinite;">⚓ مرر للأسفل للبدء</div>
+            <div id="google_translate_element"></div>
+    </div>
+
+    <div class="story-wrapper">
+        <div class="text-side">
+            
+            <section class="step active" id="p1">
+                <span class="date-badge">1859</span>
+                <h2>01. حجر الأساس (تاريخ النشأة)</h2>
+                <p data-i18n="Port Said is the brave city founded in 1859..."> تبدأ الحكاية في فجر الخامس والعشرين من أبريل عام 1859، حين كانت بورسعيد مجرد لسان رملي منعزل يفصل بين البحر المتوسط وبحيرة المنزلة. هناك، وفي لحظة فارقة من عمر الزمن، ضرب المهندس الفرنسي "فرديناند دي لسبس" أول فأس في الأرض، معلناً بدء حفر قناة السويس. لم تكن مجرد مدينة تُبنى، بل كانت حلمًا يربط قارات العالم ببعضها، وسُميت بورسعيد تيمناً بوالي مصر "محمد سعيد باشا"، لتبدأ منذ تلك اللحظة رحلة صعودها كواحدة من أهم الموانئ في العالم، وشهدت عام 1869 حفل افتتاح أسطوري للقناة حضره ملوك العالم وأبهر الجميع بفخامته.
+بمرور السنوات، تحولت بورسعيد إلى "مدينة كوزموبوليتان" ساحرة، حيث كانت ملتقىً للثقافات والجنسيات المختلفة. سكنها اليونانيون، والإيطاليون، والفرنسيون، والإنجليز، فامتزجت روائح التوابل الشرقية بعبق العطور الأوروبية، وانعكس ذلك في معمارها الفريد الذي تميز بالبلكونات الخشبية العريضة والمباني ذات الطراز الكلاسيكي في "حي الإفرنج". وفي عام 1870، ارتفع فنارها القديم ليكون أول بناء خرساني في التاريخ، صامداً كحارس أمين يرشد السفن العابرة بين الشرق والغرب، بينما كان مبنى هيئة قناة السويس بقبابه الخضراء يقف شامخاً كأيقونة للمدينة.
+لكن القدر كان يخبئ لبورسعيد دور البطولة في ملحمة وطنية لم ينسها التاريخ، ففي عام 1956، وبعد قرار تأميم القناة، تعرضت المدينة لـ "العدوان الثلاثي". تحولت شوارع المدينة إلى جبهات قتال، وحمل الصغار قبل الكبار السلاح في وجه الغزاة، وسطر أبطال المقاومة الشعبية قصصاً من الفداء أجبرت بريطانيا وفرنسا على الجلاء في 23 ديسمبر، وهو اليوم الذي توجت فيه بورسعيد بلقب "المدينة الباسلة". لم يتوقف النضال عند هذا الحد، فبعد نكسة 1967، أصبحت المدينة خط المواجهة الأول، وصمدت في معركة "رأس العش" الشهيرة، وعاش أهلها مرارة التهجير والابتعاد عن بيوتهم لسنوات، لكنهم ظلوا يحلمون بلحظة العودة.
+جاء نصر أكتوبر 1973 ليعيد الروح إلى جسد المدينة المنهك من الحروب، وعاد البورسعيدية لتعمير مدينتهم بروح جديدة. وفي عام 1976، اتخذ الرئيس السادات قراراً تاريخياً بتحويلها إلى "منطقة حرة"، مما جعلها عاصمة التجارة والرخاء في مصر، وقبلة يقصدها الجميع من كل حدب وصوب. واليوم، تفتح بورسعيد ذراعيها لمستقبل مشرق، حيث تفتخر بكونها مركزاً عالمياً للطاقة بفضل حقل "ظهر"، وترتبط بسيناء عبر أنفاق عملاقة وكباري عائمة، لتظل دائماً هي المدينة التي لا تنام، حارسة القناة وجميلة البحر التي لا تكسرها الأمواج. </p>
+                   <div>
+                <video src="/client/فيديوهات/2.mp4" onerror="this.closest('.video-container')?this.closest('.video-container').style.display='none':this.style.display='none'" controls style="transform:rotate(-90deg);object-fit: contain;height: 100%; width:60%;margin-right: 99.1px;"></video>
+            </div>
+            </section>
+
+            <section class="step" id="p2">
+                <span class="date-badge">1869</span>
+                <h2>02. فنار بورسعيد القديم</h2>
+                <p>أول بناء خرساني في العالم، بُني ليرشد السفن القادمة لحفل افتتاح القناة الأسطوري.</p>
+                <div class="img-holder"><img src="/client/img/فنار بورسعيد.jpg"></div>
+            </section>
+
+            <section class="step" id="p3">
+                <span class="date-badge">1895</span>
+                <h2>03. مبنى قبة الهيئة</h2>
+                <p>تحفة معمارية تطل على القناة مباشرة، وهي المقر التاريخي لإدارة المجرى الملاحي.</p>
+                <div class="img-holder"><img src="/client/img/مبنى الهيئة.jpg"></div>
+            </section>
+
+            <section class="step" id="p4">
+                <span class="date-badge">1956</span>
+                <h2>04. ساحة الشهداء (المسلة)</h2>
+                <p>رمز الصمود البورسعيدي في وجه العدوان الثلاثي، ويضم تحت أرضه متحف النصر للفن الحديث.</p>
+                <div class="img-holder"><img src="/img/المسلة.jpg"></div>
+            </section>
+
+            <section class="step" id="p5">
+                <h2>05. حديقة فريال التاريخية</h2>
+                <p>المكان الذي شهد حفل افتتاح القناة، وتعتبر من أجمل حدائق المدينة بطرازها الملكي.</p>
+                <div class="img-holder"><img src="/img/فريال.jpg"></div>
+            </section>
+
+            <section class="step" id="p6">
+                <h2>06. ممشى ديليسبس</h2>
+                <p>ممشى عالمي يتيح لك رؤية السفن تعبر القناة بجانبك تماماً في تجربة فريدة.</p>
+                <div class="img-holder"><img src="/client/img/ديلسيبس.jpg"></div>
+            </section>
+
+            <section class="step" id="p7">
+                <h2>07. قاعدة تمثال ديليسبس</h2>
+                <p>النقطة الفاصلة بين البحر المتوسط وقناة السويس، وشاهدة على أحداث رحيل الاستعمار.</p>
+          <div class="img-holder"><img src="/img/تمثال.jpg"></div>
+            </section>
+
+            <section class="step" id="p8">
+                <h2>08. كنيسة سانت أوجيني</h2>
+                <p>تتميز بمعمارها الأوروبي العريق، وتعد من أقدم الكنائس التي بُنيت لخدمة الجاليات الأجنبية قديماً.</p>
+           <div class="img-holder"><img src="/img/كنيسة.jpg"></div>
+            </section>
+
+            <section class="step" id="p9">
+                <span class="date-badge">1904</span>
+                <h2>09. المسجد العباسي</h2>
+                <p>من أقدم مساجد المدينة، بُني في عهد الخديوي عباس حلمي الثاني ويعد تحفة معمارية إسلامية.</p>
+           <div class="img-holder"><img src="/img/العباسى.jpg"></div>
+            </section>
+
+            <section class="step" id="p10">
+                <h2>10. سوق السمك الحضاري</h2>
+                <p>نقلة نوعية في الخدمات؛ مجمع سياحي يقدم أشهى أنواع الأسماك الطازجة بطريقة عصرية.</p>
+                <div class="img-holder"><img src="/client/img/sefood.jpeg"></div>
+            </section>
+
+            <section class="step" id="p11">
+                <h2>11. منطقة البازار القديم</h2>
+                <p>قلب المدينة التجاري النابض، حيث تفوح رائحة التوابل والمنسوجات البورسعيدية الأصلية.</p>
+             <div class="img-holder"><img src="/img/11.jpg"></div>
+            </section>
+
+            <section class="step" id="p12">
+                <h2>12. محطة قطار بورسعيد</h2>
+                <p>بوابتك لدخول المدينة برياً، وتتميز بتصميمها الكلاسيكي الذي يربط المدينة بضواحي مصر.</p>
+         <div class="img-holder"><img src="/img/محطة القطر.jpg"></div>
+            </section>
+
+            <section class="step" id="p13">
+                <h2>13. المعدية (العبور التاريخي)</h2>
+                <p>الرحلة المجانية التي تنقلك بين قارتين في 5 دقائق، وسط أسراب طيور النورس الجميلة.</p>
+                <div class="img-holder"><img src="/client/img/المعدية.jpg"></div>
+            </section>
+
+            <section class="step" id="p14">
+                <span class="date-badge">1926</span>
+                <h2>14. مدينة بورفؤاد</h2>
+                <p>تستقبلك بفللها الفرنسية وشوارعها الهادئة التي تشبه ضواحي باريس القديمة.</p>
+                <div class="img-holder"><img src="/client/img/بورفؤاد.jpg"></div>
+            </section>
+
+            <section class="step" id="p15">
+                <h2>15. نادي التجديف والرياضات المائية</h2>
+                <p>إطلالة خلابة على المجري الملاحي للقناة ونقطة انطلاق قوارب التجديف.</p>
+             <div class="img-holder"><img src="/img/نادى التجديف.jpg"></div>
+            </section>
+
+            <section class="step" id="p16">
+                <h2>16. مسجد بورفؤاد الكبير</h2>
+                <p>يتميز بمآذنه الشاهقة وتصميمه الأندلسي الذي يتوسط مدينة بورفؤاد الهادئة.</p>
+             <div class="img-holder"><img src="/img/مسجد بورفؤاد.jpg"></div>
+            </section>
+
+
+
+            <section class="step" id="p17">
+                <h2>17. ملاحات بورفؤاد (جبال الملح)</h2>
+                <p>الوجهة السياحية الأكثر شهرة حالياً، حيث تشبه جبال الثلج الطبيعية وتجذب آلاف الزوار.</p>
+                <div class="img-holder"><img src="/client/img/جبال الملح.jpg"></div>
+            </section>
+
+            <section class="step" id="p18">
+                <h2>18.بورتوسعيد</h2>
+                <p>توسعات المدينة الجديدة، حيث حقول الغاز العالمية والمدن السكنية المتطورة.</p>
+            <div class="img-holder"><img src="/img/بوتوسعيد.jpg"></div>
+            </section>
+        </div>
+
+        <div class="map-side">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([31.262, 32.302], 14);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+
+        // إحداثيات الـ 20 محطة
+        const points = {
+            'p1': { c: [31.260, 32.308], z: 15 },
+            'p2': { c: [31.264263, 32.313357], z: 18 },
+            'p3': { c: [31.257152, 32.308618], z: 18 },
+            'p4': { c: [31.267571,32.304039], z: 17 },
+            'p5': { c: [31.26475470618, 32.30979450286], z: 17 },
+            'p6': { c: [31.2670175, 32.3163439], z: 17 },
+            'p7': { c: [31.2684713, 32.3174536], z: 18 },
+            'p8': { c: [31.26375099606, 32.30101607371], z: 18 },
+            'p9': { c: [31.26603724017, 32.30180636682], z: 18 },
+            'p10': { c: [ 31.25687668, 32.29178191], z: 17 },
+            'p11': { c: [31.2619539, 32.3066041], z: 18 },
+            'p12': { c: [31.26029058,32.30094772], z: 17 },
+            'p13': { c: [31.25955584, 32.31079563], z: 16 },
+            'p14': { c: [31.2492, 32.3149], z: 16 },
+            'p15': { c: [31.255035,  32.31439], z: 17 },
+            'p16': { c: [31.2479552, 32.3176477], z: 17 },
+            // 'p1': { c: [31.2520, 32.3250], z: 16 },
+            'p17': { c: [31.23495813, 32.32285495], z: 15 },
+            'p18': { c: [31.35385315, 32.07536299], z: 16 },
+            // 'p17': { c: [31.2750, 32.2450], z: 14 }
+        };
+
+        // إضافة الماركرز على الخريطة
+        Object.keys(points).forEach(k => {
+            L.circleMarker(points[k].c, {
+                color: '#ff9f1c', fillColor: '#ff9f1c', fillOpacity: 0.7, radius: 8
+            }).addTo(map);
+        });
+
+        // مراقبة السكرول
+        const sections = document.querySelectorAll('.step');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    sections.forEach(s => s.classList.remove('active'));
+                    entry.target.classList.add('active');
+                    if (points[id]) {
+                        map.flyTo(points[id].c, points[id].z, { duration: 1.5 });
+                    }
+                }
+            });
+        }, { threshold: 0.5 });
+
+        sections.forEach(s => observer.observe(s));
+    </script>
+    <script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement(
+      {
+        pageLanguage: "ar",   // لغة الموقع الأصلية
+        includedLanguages: "en,ar", // اللغات المتاحة
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      },
+      "google_translate_element"
+    );
+  }
+</script>
+
+<script
+  type="text/javascript"
+  src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+></script>
+</body>
+</html>

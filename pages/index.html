@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Port Said Smart Tourist Guide</title>
+  <link rel="stylesheet" href="/client/css/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0077b6">
+  <link rel="apple-touch-icon" href="/img/icons/icon-192.png">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof applyTranslation === "function") {
+        applyTranslation();
+      }
+    });
+  </script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand" onclick="showPage('home')">
+    <h1>Port Said Tourist Guide</h1>
+  </div>
+  <div class="nav-controls">
+    <button onclick="goBack()" class="nav-btn">↩</button>
+    <button onclick="showPage('home')" class="nav-btn" data-i18n="home">الرئيسية</button>
+    <button onclick="showFavorites()" class="nav-btn">
+      <i class="fas fa-heart"></i> <span data-i18n="Favorites">المفضلة</span>
+    </button>
+   <button class="nav-btn" onclick="goLogin()" data-i18n="login">
+  🔐 تسجيل الدخول
+</button>
+    <button onclick="window.location.href='history.html'" class="nav-btn">
+      <i class="fas fa-history"></i> <span data-i18n="history">السجل</span>
+    </button>
+    <button id="lang-btn" onclick="toggleLanguage()" class="nav-btn">English</button>
+  </div>
+</nav>
+<main id="app-container">
+  <section id="home-page" class="page active">
+    <div class="hero">
+      <h1 class="hero-title" data-i18n="hero_title">سحر بورسعيد</h1>
+      <p class="hero-sub" data-i18n="hero_sub">مشوارك في مدينة البحر والتاريخ يبدأ من هنا 🌊✨</p>
+      <div class="main-grid">
+        <button class="menu-card" onclick="requireLogin(handleExplore)">
+          <i class="fas fa-search-location"></i>
+          <span data-i18n="explore_btn">استكشف الأماكن</span>
+          <small data-i18n="explore_sub">مطاعم • كافيهات • معالم</small>
+        </button>
+        <button class="menu-card" onclick="requireLogin(openJourney)">
+          <i class="fas fa-map-signs"></i>
+          <span data-i18n="journey_btn" >ابدأ الرحلة</span>
+          <small data-i18n="journey_sub">أفضل مسار ليك</small>
+        </button>
+<button class="menu-card" onclick="goTrip()">
+  <i class="fas fa-car-side"></i>
+  <span data-i18n="Smart_btn">خدمة سائح ذكي</span>
+  <small data-i18n="smart_sub" >عربية + مرشد + تتبع مباشر</small>
+</button>
+        <button class="menu-card" onclick="window.location.href='dash.html'">
+          <i class="fas fa-chart-line"></i>
+          <span data-i18n="dash_btn">تعرف على بورسعيد</span>
+          <small data-i18n="dash_sub">معلومات سريعة</small>
+        </button>
+        <button class="menu-card" onclick="window.location.href='story.html'">
+          <i class="fas fa-book-open"></i>
+          <span data-i18n="story_btn">حكاية بورسعيد</span>
+          <small data-i18n="story_sub">تاريخ وذكريات</small>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section id="explore-page" class="page">
+    <div class="categories-grid" id="categories-grid"></div>
+  </section>
+  <section id="journey-page" class="page">
+    <h2 id="journey-title" class="section-title"></h2>
+    <div class="categories-grid" id="journey-options"></div>
+  </section>
+  <section id="list-page" class="page">
+    <h2 id="list-title" class="section-title"></h2>
+    <div id="items-container" class="items-grid"></div>
+  </section>
+  <section id="details-page" class="page">
+    <div id="place-details-content"></div>
+</main>
+<script src="/client/js/bootstrap.js" data-then="/js/app.js,/js/route.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+}
+</script>
+
+<script>
+function goTrip(){
+  window.location.href = "solo-trip.html";
+}
+</script>
+<script>
+function goLogin(){
+  window.location.href = "login.html";
+}
+</script>
+</body>
+</html>

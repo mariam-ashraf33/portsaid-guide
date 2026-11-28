@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم المسئول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo','Segoe UI',Tahoma;background:#020617;color:#e5e7eb;}
+header{
+  background:linear-gradient(135deg,#0f172a,#020617);
+  padding:20px 30px;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid #1e293b;flex-wrap:wrap;gap:10px;
+}
+header h2{margin:0;color:#38bdf8;}
+header .actions{display:flex;gap:10px;flex-wrap:wrap;}
+header button, header a.btn{
+  color:white;border:none;padding:10px 18px;border-radius:12px;cursor:pointer;
+  font-family:'Cairo',Tahoma;font-size:14px;text-decoration:none;display:inline-block;
+}
+.btn-places{background:#1d4ed8;}
+.btn-out{background:#7f1d1d;}
+.stats{display:flex;gap:15px;padding:20px 25px 0;flex-wrap:wrap;}
+.stat{
+  background:#0f172a;border-radius:16px;padding:15px 25px;text-align:center;flex:1;min-width:130px;
+}
+.stat b{display:block;font-size:26px;color:#22c55e;}
+.container{padding:25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;}
+.section{background:#0f172a;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:520px;overflow-y:auto;}
+.section h3{margin-top:0;margin-bottom:15px;color:#22c55e;font-size:18px;}
+.card{background:#020617;padding:15px;border-radius:16px;margin-bottom:12px;border:1px solid #1e293b;font-size:14px;line-height:1.9;}
+.badge{display:inline-block;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:bold;}
+.open{background:#1d4ed8}.closed{background:#475569}.accepted{background:#15803d}.pending{background:#a16207}.rejected{background:#7f1d1d}
+.empty{color:#9ca3af;font-style:italic;}
+.del{background:#991b1b;color:#fff;border:none;padding:4px 12px;border-radius:8px;cursor:pointer;font-family:'Cairo',Tahoma;}
+footer{text-align:center;padding:15px;color:#64748b;font-size:13px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>🏛️ لوحة تحكم المسئول</h2>
+  <div class="actions">
+    <a class="btn btn-places" href="admin.html">📍 إدارة الأماكن والمعالم</a>
+    <button class="btn-out" onclick="logout()">🚪 خروج</button>
+  </div>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="container">
+  <div class="section"><h3>👥 المستخدمين المسجلين</h3><div id="usersBox"></div></div>
+  <div class="section"><h3>✈️ طلبات الرحلات</h3><div id="tripsBox"></div></div>
+  <div class="section"><h3>💰 عروض المرشدين</h3><div id="offersBox"></div></div>
+</div>
+
+<footer>دليل بورسعيد الذكي — لوحة المسئول</footer>
+
+<script>
+async function load() {
+  const r = await fetch('/api/admin/overview');
+  if (r.status === 403 || r.status === 401) { location.href = 'ministry-login.html'; return; }
+  const d = await r.json();
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${d.placeCount}</b>مكان مسجل</div>
+    <div class="stat"><b>${d.users.length}</b>مستخدم</div>
+    <div class="stat"><b>${d.trips.length}</b>طلب رحلة</div>
+    <div class="stat"><b>${d.offers.length}</b>عرض مرشد</div>`;
+
+  document.getElementById('usersBox').innerHTML = d.users.length ? d.users.map(u => `
+    <div class="card"><b>👤 ${esc(u.username)}</b> —
+      <span class="badge ${u.type === 'guide' ? 'accepted' : 'open'}">${u.type === 'guide' ? 'مرشد' : 'سائح'}</span><br>
+      <small>📅 ${fmtDate(u.created_at)}</small></div>`).join('')
+    : '<p class="empty">لا يوجد مستخدمين بعد</p>';
+
+  document.getElementById('tripsBox').innerHTML = d.trips.length ? d.trips.map(t => `
+    <div class="card"><b>👤 ${esc(t.touristName || 'غير معروف')}</b>
+      <span class="badge ${t.status}">${t.status === 'open' ? 'مفتوح' : 'مغلق'}</span><br>
+      📍 ${esc(t.tripType)} — ⏱️ ${esc(t.duration)} — 👥 ${esc(t.people)}<br>
+      💰 ${t.offers} عرض — 📅 ${fmtDate(t.created_at)}<br>
+      <button class="del" onclick="delTrip(${t.id})">🗑️ حذف الطلب</button></div>`).join('')
+    : '<p class="empty">لا توجد طلبات رحلات</p>';
+
+  document.getElementById('offersBox').innerHTML = d.offers.length ? d.offers.map(o => `
+    <div class="card"><b>🧑‍🏫 ${esc(o.guideName || 'غير معروف')}</b>
+      <span class="badge ${o.status}">${statusText(o.status)}</span><br>
+      💰 ${esc(o.price)} جنيه — 📞 ${esc(o.phone || 'غير مسجل')}<br>
+      👤 السائح: ${esc(o.touristName || '—')} — 📍 ${esc(o.tripType || '—')}<br>
+      <small>📅 ${fmtDate(o.created_at)}</small></div>`).join('')
+    : '<p class="empty">لا توجد عروض مرشدين</p>';
+}
+
+function statusText(s) {
+  return { pending: '⏳ انتظار', accepted: '✅ مقبول', rejected: '❌ مرفوض' }[s] || s;
+}
+function fmtDate(d) {
+  try { return new Date(d).toLocaleString('ar-EG'); } catch (e) { return d; }
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+async function delTrip(id) {
+  if (!confirm('حذف طلب الرحلة ده؟')) return;
+  await fetch('/api/admin/trips/' + id, { method: 'DELETE' });
+  load();
+}
+async function logout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.href = 'ministry-login.html';
+}
+load();
+</script>
+</body>
+</html>

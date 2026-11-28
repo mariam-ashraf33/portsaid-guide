@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0077b6">
+<title>المرشد السياحي الذكي 3D</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+body{
+  margin:0;
+  font-family:'Cairo', Arial, sans-serif;
+  background:#f5f7fa;
+}
+
+/* ===== الخريطة ===== */
+#map{
+  height:100vh;
+}
+
+/* ===== Info Box 3D ===== */
+.infoBox{
+  position:absolute;
+  top:15px;
+  right:15px;
+  background:linear-gradient(145deg,#ffffff,#e6e9ef);
+  padding:14px 16px;
+  border-radius:16px;
+  z-index:999;
+  font-size:14px;
+  color:#111827;
+  min-width:240px;
+  max-width:280px;
+  box-shadow:
+    0 10px 25px rgba(0,0,0,0.12);
+}
+
+/* صورة 3D */
+.place-img{
+  width:100%;
+  height:110px;
+  object-fit:cover;
+  border-radius:12px;
+  margin-bottom:8px;
+  box-shadow:0 6px 12px rgba(0,0,0,0.25);
+}
+
+/* ===== زر خروج 3D ===== */
+#exitBtn{
+  position:absolute;
+  top:15px;
+  left:15px;
+  z-index:1000;
+  background:linear-gradient(145deg,#b91c1c,#7f1d1d);
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:12px;
+  font-size:14px;
+  cursor:pointer;
+  box-shadow:0 6px 12px rgba(0,0,0,0.25);
+}
+
+/* ===== أيقونة المكان 3D ===== */
+.marker-icon{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#0ea5e9,#0369a1);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  box-shadow:0 6px 12px rgba(0,0,0,0.25);
+}
+
+/* ===== العربية 3D ===== */
+.car-3d{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#22c55e,#16a34a);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  box-shadow:0 8px 18px rgba(0,0,0,0.35);
+  transition:transform 0.2s ease;
+}
+</style>
+</head>
+
+<body>
+
+<button id="exitBtn" onclick="exitTrip()">⬅️ خروج</button>
+<div class="infoBox" id="infoBox">📍 جارٍ التحميل...</div>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+<script src="/client/js/bootstrap.js"></script>
+
+<script>
+let stops = [];
+let lastSpokenIndex = -1;
+let guideEnabled = true;
+let isSpeaking = false;
+let lastUserPosition = null;
+let currentBearing = 0;
+let routeLine;
+let lastTime = null;
+let lastSpeed = 0;
+
+const categoryConfig = {
+    food:{icon:'🍔'},           // مطاعم
+    beach:{icon:'🏖️'},          // شواطئ
+    cafe:{icon:'☕'},            // كافيهات
+    parks:{icon:'🌳'},           // حدائق
+    worship:{icon:'🕌'},          // أماكن دينية
+    historic:{icon:'🏛️'},        // أماكن أثرية
+    shoping:{icon:'🏬'},          // تسوق (لاحظ نفس الاسم)
+    clubs:{icon:'⚽'},            // نوادي
+    mix:{icon:'🍽️'},              // مطعم وكافيه
+    sweet:{icon:'🍩'},             // حلويات
+    garage:{icon:'🅿️'},            // جراجات
+    cinemas:{icon:'🎬'},           // سينيمات
+    Resorts:{icon:'🏨'},           // القرى السياحية (لاحظ حرف R كبير)
+    hotels:{icon:'🏨'}             // فنادق
+};
+
+const map = L.map("map").setView([31.25, 32.29], 14);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+// ===== العربية 3D =====
+let driverMarker = L.marker([31.25, 32.29], {
+    icon: L.divIcon({
+        className: '',
+        html: `<div class="car-3d">🚗</div>`,
+        iconSize: [50, 50],
+        iconAnchor: [25, 25]
+    })
+}).addTo(map);
+
+// دوران العربية حسب الاتجاه
+function rotateCar(bearing) {
+    const icon = driverMarker.getElement();
+    if (icon) {
+        icon.style.transform = `rotate(${bearing}deg)`;
+    }
+}
+
+// ===== Info Box =====
+function updateInfoBoxUI(place, dist) {
+    const img = place.image || 'https://via.placeholder.com/150?text=لا+صورة';
+
+    infoBox.innerHTML = `
+        <img src="${img}" class="place-img">
+        <b>${place.name}</b><br>
+        <small style="color:#22c55e">📍 على بُعد ${dist} متر</small><br>
+        <small>${place.desc || 'مكان مميز.'}</small><br>
+        <small>🚗 السرعة: ${lastSpeed || 0} كم/س</small>
+    `;
+}
+
+// ===== الصوت =====
+function speakEgyptian(place, distance, direction, marker) {
+    if (!guideEnabled || isSpeaking) return;
+
+    isSpeaking = true;
+
+    const description = place.desc || "مكان سياحي مميز.";
+    const text = `المكان القريب هو ${place.name}. ${description}. موجود ${direction}.`;
+
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG';
+    u.rate = 0.95;
+
+    u.onend = () => { isSpeaking = false; };
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+
+    marker.openPopup();
+    updateInfoBoxUI(place, distance);
+}
+
+// ===== كشف الأماكن =====
+function checkNearbyPlaces(userLat, userLng) {
+    const userPoint = turf.point([userLng, userLat]);
+
+    stops.forEach((place, index) => {
+        const distM = Math.round(
+            turf.distance(userPoint, place.point, {units:'kilometers'}) * 1000
+        );
+
+        if (distM <= 150 && lastSpokenIndex !== index) {
+
+            const pointBearing = turf.bearing(userPoint, place.point);
+            let diff = pointBearing - currentBearing;
+
+            if (diff < -180) diff += 360;
+            if (diff > 180) diff -= 360;
+
+            let dir = "أمامك";
+            if (diff > 25) dir = "على يمينك";
+            else if (diff < -25) dir = "على يسارك";
+
+            lastSpokenIndex = index;
+            speakEgyptian(place, distM, dir, place.marker);
+        }
+    });
+}
+
+// ===== تحميل الرحلة =====
+async function initTrip() {
+    const trip = JSON.parse(localStorage.getItem("route_target"));
+    if (!trip) return;
+
+    navigator.geolocation.getCurrentPosition(async pos => {
+        const start = [pos.coords.longitude, pos.coords.latitude];
+        const end = [trip.place.lng, trip.place.lat];
+
+        const url = `https://router.project-osrm.org/route/v1/driving/${start[0]},${start[1]};${end[0]},${end[1]}?overview=full&geometries=geojson`;
+
+        const res = await fetch(url);
+        const json = await res.json();
+        const coords = json.routes[0].geometry.coordinates;
+
+        routeLine = turf.lineString(coords);
+
+        const leafletCoords = coords.map(c => [c[1], c[0]]);
+        L.polyline(leafletCoords, {color:"#38bdf8",weight:6}).addTo(map);
+        map.fitBounds(leafletCoords);
+
+        const routeBuffer = turf.buffer(routeLine, 0.15, {units:'kilometers'});
+
+        Object.keys(allData).forEach(cat=>{
+            allData[cat].forEach(item=>{
+                item.branches?.forEach(b=>{
+
+                    const pt = turf.point([b.lng, b.lat]);
+
+                    if (turf.booleanPointInPolygon(pt, routeBuffer)) {
+
+                        const marker = L.marker([b.lat,b.lng], {
+                            icon: L.divIcon({
+                                className:'',
+                                html:`<div class="marker-icon">
+                                        ${categoryConfig[cat]?.icon || '📍'}
+                                     </div>`,
+                                iconSize:[30,30]
+                            })
+                        }).addTo(map);
+
+                        marker.bindPopup(`<b>${item.name}</b><br>${item.desc||''}`);
+
+                        stops.push({
+                            name: item.name,
+                            desc: item.desc,
+                            image: item.image,
+                            cat: cat,
+                            point: pt,
+                            marker: marker
+                        });
+                    }
+                });
+            });
+        });
+
+        navigator.geolocation.watchPosition(position => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            const newPoint = turf.point([lng, lat]);
+            const now = Date.now();
+
+            if (lastUserPosition && lastTime) {
+                const dist = turf.distance(lastUserPosition, newPoint, {units:'kilometers'});
+                const timeSec = (now - lastTime) / 1000;
+                const speedKmh = (dist / timeSec) * 3600;
+
+                lastSpeed = Math.round(speedKmh);
+            }
+
+            if (lastUserPosition) {
+                currentBearing = turf.bearing(lastUserPosition, newPoint);
+
+                rotateCar(currentBearing);
+
+                if (!isSpeaking) {
+                    const dirText = currentBearing > 0 ? "تتحرك نحو الشرق" : "تتحرك نحو الغرب";
+                    const u = new SpeechSynthesisUtterance(`السيارة ${dirText}`);
+                    u.lang = 'ar-EG';
+                    speechSynthesis.speak(u);
+                }
+            }
+
+            lastUserPosition = newPoint;
+            lastTime = now;
+
+            driverMarker.setLatLng([lat, lng]);
+            map.setView([lat, lng]);
+
+            checkNearbyPlaces(lat, lng);
+
+        }, error => {
+            alert("لا يمكن تحديد الموقع");
+        }, {
+            enableHighAccuracy: true
+        });
+
+    });
+}
+
+// خروج
+function exitTrip(){
+    window.location.href = "index.html";
+}
+
+if (window.allData && Object.keys(window.allData).length) {
+  initTrip();
+} else {
+  document.addEventListener('allDataReady', function () { initTrip(); }, { once: true });
+}
+</script>
+
+</body>
+</html>
