@@ -81,6 +81,13 @@ body {
   gap: 5px;
 }
 
+.ico {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  vertical-align: -0.125em;
+}
+
 .nav-btn:active {
   transform: scale(.95);
 }
@@ -152,9 +159,8 @@ color: #ffffff;
   font-family: inherit;
 }
 
-.menu-card i {
-  font-size: 30px;
-}
+.menu-card i { font-size: 30px; }
+.menu-card svg.ico { width: 30px; height: 30px; }
 
 .menu-card span {
   font-size: 16px;
@@ -220,6 +226,7 @@ color: #ffffff;
 
   .menu-card { min-height: 170px; gap: 10px; }
   .menu-card i { font-size: 42px; }
+  .menu-card svg.ico { width: 42px; height: 42px; }
   .menu-card span { font-size: 22px; }
   .menu-card small { font-size: 14px; }
 

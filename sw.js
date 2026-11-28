@@ -1,7 +1,7 @@
 // sw.js - PWA service worker
 // Strategy: network-first for the app shell (HTML/CSS/JS) so updates reach
 // phones immediately; cache-first only for heavy media (images/video/fonts).
-const CACHE = 'ps-guide-v4';
+const CACHE = 'ps-guide-v5';
 const STATIC = [
   '/',
   '/index.html',
